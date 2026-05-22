@@ -1,0 +1,8 @@
+# Compute cluster policies (governs allowed cluster shapes).
+- api:
+    call: w.cluster_policies.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: cluster_policies

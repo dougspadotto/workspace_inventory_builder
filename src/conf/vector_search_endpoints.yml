@@ -1,0 +1,12 @@
+# Vector Search endpoints (storage-optimized + standard).
+# Per-endpoint indexes are listed by the iteration notebook
+# (notebooks/inventory_iteration_extras.py) because list_indexes(endpoint_name=...)
+# requires fan-out, which the YAML harness does not support.
+- api:
+    call: w.vector_search_endpoints.list_endpoints
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: vector_search_endpoints

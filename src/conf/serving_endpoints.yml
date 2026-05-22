@@ -1,0 +1,11 @@
+# Model Serving / Foundation Model API endpoints.
+# Covers: pay-per-token FMAPI endpoints, provisioned-throughput endpoints,
+# custom-model endpoints, and external-model (gateway) endpoints.
+- api:
+    call: w.serving_endpoints.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: serving_endpoints

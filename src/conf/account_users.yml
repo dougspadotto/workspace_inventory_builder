@@ -1,0 +1,13 @@
+# Account-level users (SCIM identity store).
+#
+# IMPORTANT: requires an AccountClient — the runner needs an account-admin
+# token, NOT just a workspace token. If the configured profile is workspace-
+# scoped, this task fails with HTTP 401/403. Configure via:
+#   databricks auth login --account-id <ID> --host https://accounts.<cloud>.databricks.com
+- api:
+    call: a.users.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: account_users

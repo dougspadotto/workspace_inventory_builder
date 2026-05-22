@@ -1,0 +1,9 @@
+# Clean Rooms.
+- api:
+    call: w.clean_rooms.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: clean_rooms

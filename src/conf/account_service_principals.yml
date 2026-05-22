@@ -1,0 +1,8 @@
+# Account-level service principals. Requires account-admin token (see account_users.yml).
+- api:
+    call: a.service_principals.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: account_service_principals

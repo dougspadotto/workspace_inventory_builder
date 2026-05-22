@@ -1,0 +1,9 @@
+# DBSQL saved queries (the current API; legacy queries use w.queries_legacy).
+# DBSQL visualizations are nested inside each query row, not separately listable.
+- api:
+    call: w.queries.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: dbsql_queries

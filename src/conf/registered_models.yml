@@ -1,0 +1,10 @@
+# UC-registered MLflow models (distinct from upstream's models.yml which lists
+# the legacy workspace MLflow registry). The SDK's list call optionally accepts
+# catalog_name/schema_name; with no args it lists all models the caller can see.
+- api:
+    call: w.registered_models.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: registered_models

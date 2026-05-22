@@ -1,0 +1,9 @@
+# Unity Catalog external locations.
+- api:
+    call: w.external_locations.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: external_locations

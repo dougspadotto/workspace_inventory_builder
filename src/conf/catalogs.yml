@@ -1,0 +1,11 @@
+# Unity Catalog catalogs.
+# Per-catalog schemas / tables / volumes are listed by the iteration notebook
+# because catalogs.list returns only top-level catalog metadata.
+- api:
+    call: w.catalogs.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: catalogs

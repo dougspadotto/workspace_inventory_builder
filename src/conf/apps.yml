@@ -1,0 +1,9 @@
+# Databricks Apps.
+- api:
+    call: w.apps.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: apps

@@ -1,0 +1,10 @@
+# AI/BI Dashboards (Lakeview).
+# The upstream's `dashboards.yml` (under src/, not src/conf/) is a Lakeview
+# dashboard DEFINITION; this YAML lists the dashboards themselves.
+- api:
+    call: w.lakeview.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: lakeview_dashboards

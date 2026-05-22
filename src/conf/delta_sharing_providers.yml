@@ -1,0 +1,8 @@
+# Delta Sharing — Providers. Companion to upstream's recipients.yml + shares.yml.
+- api:
+    call: w.providers.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: delta_sharing_providers

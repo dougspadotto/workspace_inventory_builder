@@ -1,0 +1,11 @@
+# Lakebase (managed Postgres) database instances.
+# SDK surface: w.database.list_database_instances() — relatively new (2025).
+# If this call is missing on the installed SDK version, upgrade databricks-sdk.
+- api:
+    call: w.database.list_database_instances
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: lakebase_instances

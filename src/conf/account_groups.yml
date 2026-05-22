@@ -1,0 +1,14 @@
+# Account-level groups, including group membership.
+#
+# Group members (and assigned roles) are returned inside the same row as a
+# nested JSON string in the `members` column — no separate membership table
+# needed. Downstream parse with from_json or get_json_object.
+#
+# Requires account-admin token (see account_users.yml).
+- api:
+    call: a.groups.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: account_groups

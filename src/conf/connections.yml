@@ -1,0 +1,9 @@
+# Lakehouse Federation connections (Postgres, MySQL, Snowflake, BigQuery, etc.).
+- api:
+    call: w.connections.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+
+      table: connections

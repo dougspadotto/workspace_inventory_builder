@@ -1,0 +1,159 @@
+# Additional inventory tasks. Merged into the main job via `include:` in
+# databricks.yml, or appended directly to workspace_invetory_builder_job.yml's
+# tasks list — both forms work.
+#
+# IMPORTANT: the iteration notebooks and the Lakebase / Genie tasks need a
+# recent databricks-sdk. The `environments` block below pins the SDK at the
+# version that exposes `w.database.list_database_instances` and
+# `w.genie.list_spaces`. If you remove or relax this pin, those tasks will
+# AttributeError on older serverless / DBR images.
+variables:
+  catalog_schema:
+    description: "Catalog and schema where tables will be saved"
+    default: shared.workspace_inventory
+
+resources:
+  jobs:
+    workspace_inventory_builder_job:
+      environments:
+        - environment_key: default-py
+          spec:
+            client: "2"
+            dependencies:
+              - databricks-sdk>=0.55.0
+              - pyyaml
+      tasks:
+        - task_key: serving_endpoints
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/serving_endpoints.yml
+        - task_key: apps
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/apps.yml
+        - task_key: vector_search_endpoints
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/vector_search_endpoints.yml
+        - task_key: external_locations
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/external_locations.yml
+        - task_key: connections
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/connections.yml
+        - task_key: catalogs
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/catalogs.yml
+        - task_key: clean_rooms
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/clean_rooms.yml
+        - task_key: lakebase_instances
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/lakebase_instances.yml
+
+        # ====== Batch #1: account-level identity ======
+        # These require an account-admin token (a.* calls). With a workspace-
+        # only token the tasks fail with 401/403 — that's expected, just remove
+        # the tasks (or the YAMLs) if you don't want to provision an account
+        # token for the run.
+        - task_key: account_users
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/account_users.yml
+        - task_key: account_service_principals
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/account_service_principals.yml
+        - task_key: account_groups
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/account_groups.yml
+        - task_key: workspace_groups
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/workspace_groups.yml
+
+        # ====== Batch #2: one-liner additions ======
+        - task_key: cluster_policies
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/cluster_policies.yml
+        - task_key: lakeview_dashboards
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/lakeview_dashboards.yml
+        - task_key: dbsql_queries
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/dbsql_queries.yml
+        - task_key: delta_sharing_providers
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/delta_sharing_providers.yml
+        - task_key: registered_models
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/APIToDelta.ipynb
+            base_parameters:
+              config: ../src/conf/registered_models.yml
+
+        # Genie cannot ride the YAML harness because list_spaces returns a
+        # response wrapper, not an iterator. Custom notebook unwraps it.
+        - task_key: genie_spaces
+          environment_key: default-py
+          notebook_task:
+            notebook_path: ../src/notebooks/inventory_genie_spaces.py
+            base_parameters:
+              catalog_schema: ${var.catalog_schema}
+
+        # Fan-out objects (schemas, tables, metric_views, online_tables,
+        # volumes, vector_search_indexes, functions, quality_monitors) — single
+        # notebook handles all of them because the harness can't iterate. Runs
+        # after catalogs to ensure the catalogs table is populated.
+        - task_key: iteration_extras
+          environment_key: default-py
+          depends_on:
+            - task_key: catalogs
+            - task_key: vector_search_endpoints
+          notebook_task:
+            notebook_path: ../src/notebooks/inventory_iteration_extras.py
+            base_parameters:
+              catalog_schema: ${var.catalog_schema}
+              catalog_filter: ""    # comma-separated catalog allow-list; empty = all

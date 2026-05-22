@@ -1,0 +1,10 @@
+# Workspace-local groups. Distinct from account-level groups: this lists only
+# groups visible to the current workspace (typically a subset, plus any
+# workspace-only legacy groups).
+- api:
+    call: w.groups.list
+    write:
+      mode: overwrite
+      options:
+        overwriteSchema: "true"
+      table: workspace_groups

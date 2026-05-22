@@ -157,3 +157,35 @@ resources:
             base_parameters:
               catalog_schema: ${var.catalog_schema}
               catalog_filter: ""    # comma-separated catalog allow-list; empty = all
+
+        # Final step — consolidate every inventory table into a single JSON
+        # document. Default output goes to the notebook cell + workflow task
+        # output via dbutils.notebook.exit. The notebook also has commented
+        # cells for UC-volume and Azure-container sinks (with setup +
+        # credential instructions).
+        - task_key: inventory_export
+          environment_key: default-py
+          depends_on:
+            - task_key: serving_endpoints
+            - task_key: apps
+            - task_key: vector_search_endpoints
+            - task_key: external_locations
+            - task_key: connections
+            - task_key: catalogs
+            - task_key: clean_rooms
+            - task_key: lakebase_instances
+            - task_key: workspace_groups
+            - task_key: cluster_policies
+            - task_key: lakeview_dashboards
+            - task_key: dbsql_queries
+            - task_key: delta_sharing_providers
+            - task_key: registered_models
+            - task_key: genie_spaces
+            - task_key: iteration_extras
+            # account_* tasks intentionally NOT in depends_on so the export
+            # still runs when the account-admin tasks are absent or fail.
+          notebook_task:
+            notebook_path: ../src/notebooks/inventory_export.py
+            base_parameters:
+              catalog_schema: ${var.catalog_schema}
+              max_rows_per_table: "50000"
